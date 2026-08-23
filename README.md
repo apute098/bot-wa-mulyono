@@ -2,66 +2,26 @@
 
 ---
 
-# 🤖 Bot WhatsApp "Mulyono" (Hybrid: OpenCode Free & Gemini AI) di Termux
+# 🤖 Bot WhatsApp "Mulyono" AI (Termux)
 
-Bot WhatsApp custom dengan kepribadian "Mulyono" yang berjalan di Termux (Android). Dilengkapi fitur **Persona Injection** (bisa ubah karakter langsung dari chat WhatsApp atau file).
-
-Dukungan Dual-AI Engine:
-1. **OpenCode Free AI (No-Auth)**: Gratis 100% tanpa perlu daftar / input API Key (`nemotron-3.5-lightning-free`, `hy3-free`, `laguna-s-2.1-free`, dll).
-2. **Google Gemini AI (Auth API Key)**: Opsional, jika punya API Key Gemini dari Google AI Studio.
-3. **Auto Fallback**: Jika Gemini error / limit, bot otomatis beralih ke OpenCode Free tanpa putus.
+Bot WhatsApp karakter **Mulyono** (pria 25 tahun, emosian, campuran Jawa-Indo).
+✅ **GRATIS 100% & TANPA PERLU DAFTAR API KEY**.
 
 ---
 
-## 🎭 Fitur Inject Persona (Ubah Karakter Bot)
+## 🚀 Cara Pasang Cepat di Termux (Tinggal Copas)
 
-Anda bisa mengubah kepribadian/karakter bot dengan 2 cara:
-
-### Cara 1: Langsung Lewat Chat WhatsApp (Real-time)
-Cukup kirim pesan WhatsApp ke bot:
-- **`.persona <deskripsi kepribadian baru>`** : Inject kepribadian baru secara instan.
-  > *Contoh chat:* `.persona Kamu adalah Pak RT galak tapi suka ngasih gorengan ke warga.`
-- **`.getpersona`** : Lihat kepribadian yang sedang aktif.
-- **`.resetpersona`** : Kembalikan kepribadian ke Mulyono default.
-- **`.clearchat`** : Hapus riwayat ingatan obrolan bot.
-
-### Cara 2: Lewat File `persona.txt`
-Edit file `persona.txt` di Termux:
-```bash
-nano persona.txt
-```
-Tulis deskripsi instruksi/karakter yang diinginkan, lalu simpan (`CTRL + X`, `Y`, `ENTER`).
+### Langkah 1: Siapkan Aplikasi
+1. Download dan install **Termux** dari [F-Droid](https://f-droid.org/packages/com.termux/) *(Jangan dari Play Store)*.
+2. Buka Termux.
 
 ---
 
-## ⚙️ Prasyarat
-
-| Kebutuhan | Keterangan |
-| :--- | :--- |
-| **HP Android** | Minimal Android 7.0 ke atas |
-| **Nomor WhatsApp** | Nomor khusus bot (bukan nomor pribadi utama) |
-| **Koneksi Internet** | Stabil |
-| **API Key?** | **Opsional** (Bisa tanpa API key via OpenCode Free, atau pakai Gemini API Key) |
-| **Termux** | Install dari [F-Droid](https://f-droid.org/packages/com.termux/) (Jangan dari Play Store) |
-
----
-
-## 📱 Panduan Instalasi di Termux
-
-### 1. Update Paket & Install Tools Dasar
-
-Buka Termux dan jalankan:
+### Langkah 2: Install Bot
+Salin dan tempel perintah ini di Termux (tekan Enter):
 
 ```bash
-pkg update && pkg upgrade -y
-pkg install nodejs git nano -y
-```
-
----
-
-### 2. Clone Repositori & Install Dependensi
-
-```bash
+pkg update && pkg upgrade -y && pkg install nodejs git nano -y
 git clone https://github.com/apute098/bot-wa-mulyono.git
 cd bot-wa-mulyono
 npm install
@@ -69,54 +29,48 @@ npm install
 
 ---
 
-### 3. Konfigurasi Bot (.env)
-
-Buat file konfigurasi `.env`:
-
-```bash
-cp .env.example .env
-nano .env
-```
-
-Contoh isi file `.env`:
-
-```env
-# Mode AI: 'auto', 'gemini', atau 'opencode'
-AI_PROVIDER=auto
-
-# (OPSIONAL) Isi jika ingin pakai Gemini. Jika dikosongkan, bot otomatis pakai OpenCode Free.
-GEMINI_API_KEY=
-
-# Nomor WA bot diawali 62 (tanpa tanda +)
-BOT_PHONE_NUMBER=628xxxxxxxxxx
-```
-
-> **Catatan:**
-> - Jika **tidak punya API Key**: Kosongkan `GEMINI_API_KEY=`. Bot langsung jalan gratis pakai OpenCode Free.
-> - Jika **punya API Key Gemini**: Isi di `GEMINI_API_KEY=AIzaSy...` untuk respons Gemini.
-
-Simpan file di nano: Tekan `CTRL + X` lalu `Y` lalu `ENTER`.
+### Langkah 3: Atur Nomor WhatsApp Bot
+1. Buka file pengaturan:
+   ```bash
+   cp .env.example .env
+   nano .env
+   ```
+2. Ganti `628xxxxxxxxxx` dengan nomor HP yang mau dijadikan bot (diawali `62` tanpa tanda `+`).
+   *Contoh:* `BOT_PHONE_NUMBER=6281234567890`
+3. Simpan: Tekan tombol **CTRL** lalu **X**, lalu tekan **Y**, lalu tekan **ENTER**.
 
 ---
 
-### 4. Jalankan Bot & Pairing WhatsApp
-
-```bash
-node index.js
-```
-
-1. Terminal akan menampilkan **8 Digit Kode Pairing** (Contoh: `🔑 KODE PAIRING: ABCD-1234`).
-2. Buka WhatsApp di HP target (nomor bot).
-3. Masuk ke **Pengaturan (Titik 3)** → **Perangkat Tertaut (Linked Devices)**.
-4. Klik **Tautkan Perangkat** → Pilih **Tautkan dengan nomor telepon saja**.
-5. Masukkan 8 digit kode yang muncul di Termux.
-6. Tunggu hingga status: `✅ Bot Mulyono ONLINE!`.
+### Langkah 4: Jalankan Bot & Sambungkan ke WhatsApp
+1. Ketik perintah:
+   ```bash
+   node index.js
+   ```
+2. Tunggu sampai muncul **8 Digit Kode Pairing** (Contoh: `🔑 KODE PAIRING: ABCD-1234`).
+3. Buka WhatsApp di HP nomor bot:
+   - Klik **Titik Tiga (Kanan Atas)** → **Perangkat Tertaut (Linked Devices)**.
+   - Klik **Tautkan Perangkat** → Pilih **Tautkan dengan nomor telepon saja**.
+   - Masukkan 8 digit kode yang muncul di Termux.
+4. Selesai! Jika muncul `✅ Bot Mulyono ONLINE!`, bot sudah siap diajak chat.
 
 ---
 
-## 🔄 Menjalankan Bot 24 Jam di Latar Belakang (PM2)
+## 🎭 Cara Ubah Karakter Bot (Lewat Chat WA)
 
-Agar bot tetap aktif saat layar mati:
+Kirim pesan langsung ke nomor bot dari WhatsApp:
+
+| Perintah Chat | Fungsi |
+| :--- | :--- |
+| `.persona <sifat baru>` | Ganti karakter bot secara instan *(Contoh: `.persona Kamu adalah penjual seblak yang ramah`)* |
+| `.getpersona` | Cek karakter bot yang sedang aktif |
+| `.resetpersona` | Kembalikan karakter ke Mulyono default |
+| `.clearchat` | Hapus ingatan obrolan bot |
+
+---
+
+## 🔄 Biar Bot Nyala Terus 24 Jam (Layar HP Mati Tetap Jalan)
+
+Jalankan perintah ini di Termux:
 
 ```bash
 npm install -g pm2
@@ -124,8 +78,17 @@ pm2 start index.js --name "bot-mulyono"
 pm2 save
 ```
 
-### Perintah PM2:
-- Cek status: `pm2 list`
-- Cek log/chat: `pm2 logs bot-mulyono`
-- Restart bot: `pm2 restart bot-mulyono`
+- Lihat status bot: `pm2 list`
+- Cek obrolan/chat: `pm2 logs bot-mulyono`
 - Matikan bot: `pm2 stop bot-mulyono`
+
+---
+
+## ❓ Solusi Masalah Sering Terjadi
+
+1. **Kode pairing tidak muncul?**
+   Ketik `rm -rf session` lalu jalankan ulang `node index.js`.
+2. **Nomor bot salah?**
+   Ketik `nano .env`, perbaiki nomornya, lalu jalankan bot lagi.
+3. **Bot mati sendiri?**
+   Buka pengaturan HP → cari aplikasi Termux → atur Penggunaan Baterai ke **Tidak Dibatasi (Unrestricted)**.

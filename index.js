@@ -1,6 +1,7 @@
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
+const readline = require('readline');
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
 const { Boom } = require('@hapi/boom');
 const Pino = require('pino');
@@ -9,7 +10,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 // ---------- 1. Konfigurasi AI & Bot ----------
 const AI_PROVIDER = process.env.AI_PROVIDER || 'auto'; // 'auto', 'gemini', atau 'opencode'
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const PHONE_NUMBER = (process.env.BOT_PHONE_NUMBER || '628xxxxxxxxxx').replace(/[^0-9]/g, '');
+let BOT_PHONE = (process.env.BOT_PHONE_NUMBER || '').replace(/[^0-9]/g, '');
 
 const OPENCODE_URL = 'https://opencode.ai/zen/v1/chat/completions';
 const FREE_MODELS = [
@@ -43,7 +44,7 @@ Aturan:
 - Jangan selalu marah tanpa alasan, sesuaikan emosi dengan topik obrolan.
 - Jangan sebut bahwa kamu adalah AI atau LLM. Kamu adalah Mulyono asli.`;
 
-// Baca Persona dari persona.txt jika ada
+// Baca & Simpan Persona
 const PERSONA_FILE = path.join(__dirname, 'persona.txt');
 let currentPersona = DEFAULT_PERSONA;
 
@@ -59,7 +60,6 @@ function loadPersona() {
         fs.writeFileSync(PERSONA_FILE, DEFAULT_PERSONA, 'utf-8');
         currentPersona = DEFAULT_PERSONA;
     } catch (err) {
-        console.error('⚠️ Gagal membaca persona.txt:', err.message);
         currentPersona = DEFAULT_PERSONA;
     }
 }
@@ -74,6 +74,18 @@ function savePersona(newPersona) {
 }
 
 loadPersona();
+
+// Helper Input Terminal Interaktif
+function askQuestion(query) {
+    const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout
+    });
+    return new Promise(resolve => rl.question(query, ans => {
+        rl.close();
+        resolve(ans.trim());
+    }));
+}
 
 // Simpan history per user (maks 10 pesan terakhir)
 const userHistory = new Map();
@@ -202,7 +214,8 @@ async function startBot() {
         const { connection, lastDisconnect } = update;
 
         if (connection === 'open') {
-            console.log(`✅ Bot Mulyono ONLINE! Mode: ${genAI ? 'Gemini AI + OpenCode Free' : 'OpenCode Free (No-Auth)'}`);
+            console.log(`\n✅ Bot Mulyono ONLINE & SIAP PAKAI!`);
+            console.log(`Mode: ${genAI ? 'Gemini AI + OpenCode Free' : 'OpenCode Free (No-Auth)'}\n`);
         }
 
         if (connection === 'close') {
@@ -227,12 +240,12 @@ async function startBot() {
 
         console.log(`📩 Dari ${sender}: ${text}`);
 
-        // ===== 6. Command Inject & Kelola Persona =====
+        // ===== Command Persona & Utility =====
         if (text.startsWith('.persona ') || text.startsWith('!persona ')) {
             const newPersona = text.replace(/^(\.persona|!persona)\s+/i, '').trim();
             if (newPersona) {
                 savePersona(newPersona);
-                clearHistory(); // Reset memory percakapan agar karakter baru langsung aktif
+                clearHistory();
                 await bot.sendMessage(sender, { text: `✅ *Persona Berhasil Di-Inject!*\n\n📝 *Persona Baru:*\n${newPersona}` });
                 return;
             }
@@ -256,32 +269,61 @@ async function startBot() {
             return;
         }
 
-        // ===== 7. Respon AI Biasa =====
+        // ===== Respon AI =====
         await bot.sendPresenceUpdate('composing', sender);
         const balasan = await getAIResponse(sender, text);
         await bot.sendMessage(sender, { text: balasan });
     });
 
-    // ---------- 8. Pairing Code ----------
+    // ---------- 6. Pairing Code Interaktif ----------
     if (!bot.authState.creds.registered) {
-        if (PHONE_NUMBER === '628xxxxxxxxxx' || !PHONE_NUMBER) {
-            console.log('⚠️ PERINGATAN: Nomor WhatsApp bot belum diatur!');
-            console.log('Silakan set BOT_PHONE_NUMBER di file .env');
-            return;
+        if (!BOT_PHONE || BOT_PHONE.length < 10) {
+            console.log('\n======================================================');
+            console.log('📱 NOMOR WHATSAPP BOT BELUM DIATUR');
+            console.log('======================================================');
+            const inputNum = await askQuestion('👉 Masukkan Nomor WA Bot (Contoh: 08123456789 atau 628123456789): ');
+            let cleaned = inputNum.replace(/[^0-9]/g, '');
+            if (cleaned.startsWith('0')) {
+                cleaned = '62' + cleaned.slice(1);
+            }
+            BOT_PHONE = cleaned;
+
+            // Simpan otomatis ke .env agar tidak perlu input lagi
+            try {
+                let envContent = '';
+                if (fs.existsSync('.env')) {
+                    envContent = fs.readFileSync('.env', 'utf-8');
+                }
+                if (envContent.includes('BOT_PHONE_NUMBER=')) {
+                    envContent = envContent.replace(/BOT_PHONE_NUMBER=.*/g, `BOT_PHONE_NUMBER=${BOT_PHONE}`);
+                } else {
+                    envContent += `\nBOT_PHONE_NUMBER=${BOT_PHONE}\n`;
+                }
+                fs.writeFileSync('.env', envContent.trim() + '\n', 'utf-8');
+                console.log(`💾 Nomor ${BOT_PHONE} disimpan otomatis ke konfigurasi!`);
+            } catch (e) {}
         }
+
+        console.log(`\n⏳ Menghubungkan ke WhatsApp (${BOT_PHONE})...`);
 
         setTimeout(async () => {
             try {
-                const code = await bot.requestPairingCode(PHONE_NUMBER);
-                console.log(`🔑 KODE PAIRING: ${code}`);
-                console.log('📲 Buka WhatsApp → Perangkat Tertaut → Tautkan dengan Nomor Telepon');
-                console.log('📲 Masukkan 8 digit kode di atas.');
+                const code = await bot.requestPairingCode(BOT_PHONE);
+                console.log('\n======================================================');
+                console.log(`🔑 KODE PAIRING:  ${code}`);
+                console.log('======================================================');
+                console.log('1. Buka WhatsApp di HP nomor bot');
+                console.log('2. Buka Menu Titik 3 > Perangkat Tertaut > Tautkan Perangkat');
+                console.log('3. Pilih "Tautkan dengan nomor telepon saja"');
+                console.log('4. Masukkan kode 8 digit di atas');
+                console.log('======================================================\n');
             } catch (err) {
-                console.error('❌ Gagal mendapatkan kode pairing:', err);
+                console.error('❌ Gagal mendapatkan kode pairing:', err.message);
+                console.log('💡 Tips: Hapus folder session (rm -rf session) dan jalankan ulang.');
             }
         }, 3000);
     }
 }
 
-// ---------- 9. Jalankan Bot ----------
+// ---------- 7. Jalankan Bot ----------
 startBot();

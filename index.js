@@ -131,11 +131,6 @@ async function callGemini(sender, userMessage) {
     return text.trim();
 }
 
-// Helper: Generate Random Client IP (Anti Rate-Limit)
-function getRandomIP() {
-    return `${Math.floor(Math.random() * 200) + 20}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
-}
-
 // ---------- 3. Logic AI: OpenCode (Free / No-Auth) ----------
 async function callOpenCode(sender, userMessage) {
     const messages = [
@@ -144,20 +139,13 @@ async function callOpenCode(sender, userMessage) {
         { role: 'user', content: userMessage }
     ];
 
-    // Acak urutan model agar beban terbagi merata
-    const shuffledModels = [...FREE_MODELS].sort(() => Math.random() - 0.5);
-
-    for (const model of shuffledModels) {
+    // Coba model gratis secara bergantian
+    for (const model of FREE_MODELS) {
         try {
-            const fakeIP = getRandomIP();
             const res = await fetch(OPENCODE_URL, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'X-Forwarded-For': fakeIP,
-                    'X-Real-IP': fakeIP,
-                    'CF-Connecting-IP': fakeIP,
-                    'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36'
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
                     model: model,
@@ -177,30 +165,7 @@ async function callOpenCode(sender, userMessage) {
         }
     }
 
-    // Secondary Backup: Pollinations AI (100% Free, No-Auth, Beda Server)
-    try {
-        const fakeIP = getRandomIP();
-        const res = await fetch('https://text.pollinations.ai/openai/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Forwarded-For': fakeIP
-            },
-            body: JSON.stringify({
-                model: 'openai',
-                messages: messages
-            })
-        });
-        if (res.ok) {
-            const data = await res.json();
-            const text = data?.choices?.[0]?.message?.content;
-            if (text && text.trim()) return text.trim();
-        }
-    } catch (err) {
-        console.error('[Backup AI Error]:', err.message);
-    }
-
-    throw new Error('Semua model Free gagal merespon');
+    throw new Error('Semua model OpenCode Free gagal merespon');
 }
 
 // ---------- 4. Router AI Response ----------

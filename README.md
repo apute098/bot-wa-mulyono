@@ -1,8 +1,11 @@
-# 🤖 Bot WhatsApp "Mulyono" (OpenCode Free AI - No Auth) di Termux
+# 🤖 Bot WhatsApp "Mulyono" (Hybrid: OpenCode Free & Gemini AI) di Termux
 
-Bot WhatsApp custom dengan kepribadian "Mulyono" (pria 25 tahun, emosian, tegas, campuran bahasa Indonesia-Jawa) yang berjalan di Termux (Android). 
+Bot WhatsApp custom dengan kepribadian "Mulyono" (pria 25 tahun, emosian, tegas, campuran bahasa Indonesia-Jawa) yang berjalan di Termux (Android).
 
-Menggunakan provider model **OpenCode Free AI (No-Auth / Gratis Tanpa API Key)** dengan sistem multi-model auto fallback (`nemotron-3.5-lightning-free`, `laguna-s-2.1-free`, `hy3-free`, `muse-spark`, `deepseek`, dll).
+Dukungan Dual-AI Engine:
+1. **OpenCode Free AI (No-Auth)**: Gratis 100% tanpa perlu daftar / input API Key (`nemotron-3.5-lightning-free`, `hy3-free`, `laguna-s-2.1-free`, dll).
+2. **Google Gemini AI (Auth API Key)**: Opsional, jika punya API Key Gemini dari Google AI Studio.
+3. **Auto Fallback**: Jika Gemini error / limit, bot otomatis beralih ke OpenCode Free tanpa putus.
 
 ---
 
@@ -13,7 +16,7 @@ Menggunakan provider model **OpenCode Free AI (No-Auth / Gratis Tanpa API Key)**
 | **HP Android** | Minimal Android 7.0 ke atas |
 | **Nomor WhatsApp** | Nomor khusus bot (bukan nomor pribadi utama) |
 | **Koneksi Internet** | Stabil |
-| **API Key?** | ❌ **TIDAK PERLU API KEY** (100% Free & No-Auth) |
+| **API Key?** | **Opsional** (Bisa tanpa API key via OpenCode Free, atau pakai Gemini API Key) |
 | **Termux** | Install dari [F-Droid](https://f-droid.org/packages/com.termux/) (Jangan dari Play Store) |
 
 ---
@@ -41,7 +44,7 @@ npm install
 
 ---
 
-### 3. Konfigurasi Nomor WhatsApp (.env)
+### 3. Konfigurasi Bot (.env)
 
 Buat file konfigurasi `.env`:
 
@@ -50,12 +53,22 @@ cp .env.example .env
 nano .env
 ```
 
-Isi dengan nomor bot-mu:
+Contoh isi file `.env`:
+
 ```env
+# Mode AI: 'auto', 'gemini', atau 'opencode'
+AI_PROVIDER=auto
+
+# (OPSIONAL) Isi jika ingin pakai Gemini. Jika dikosongkan, bot otomatis pakai OpenCode Free.
+GEMINI_API_KEY=
+
+# Nomor WA bot diawali 62 (tanpa tanda +)
 BOT_PHONE_NUMBER=628xxxxxxxxxx
 ```
 
-> Ganti `628xxxxxxxxxx` dengan nomor WhatsApp bot (diawali `62` tanpa tanda `+`).
+> **Catatan:**
+> - Jika **tidak punya API Key**: Kosongkan `GEMINI_API_KEY=`. Bot langsung jalan gratis pakai OpenCode Free.
+> - Jika **punya API Key Gemini**: Isi di `GEMINI_API_KEY=AIzaSy...` untuk respons cepat dari Gemini.
 
 Simpan file di nano: Tekan `CTRL + X` lalu `Y` lalu `ENTER`.
 
@@ -72,7 +85,7 @@ node index.js
 3. Masuk ke **Pengaturan (Titik 3)** → **Perangkat Tertaut (Linked Devices)**.
 4. Klik **Tautkan Perangkat** → Pilih **Tautkan dengan nomor telepon saja**.
 5. Masukkan 8 digit kode yang muncul di Termux.
-6. Tunggu hingga status: `✅ Bot Mulyono ONLINE (OpenCode Free AI)!`.
+6. Tunggu hingga status: `✅ Bot Mulyono ONLINE!`.
 
 ---
 
@@ -91,12 +104,3 @@ pm2 save
 - Cek log/chat: `pm2 logs bot-mulyono`
 - Restart bot: `pm2 restart bot-mulyono`
 - Matikan bot: `pm2 stop bot-mulyono`
-
----
-
-## 🧠 Fitur Bot
-
-- **No Auth / Tanpa API Key**: Langsung jalan tanpa perlu daftar API.
-- **Auto Fallback Model**: Otomatis ganti model cadangan jika salah satu model sibuk/limit.
-- **Ingat Konteks Obrolan**: Menyimpan riwayat percakapan per pengguna.
-- **Karakter Mulyono**: Pria 25 tahun, temperamen, campuran Jawa-Indonesia.

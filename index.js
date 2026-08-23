@@ -1,4 +1,6 @@
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
 const { Boom } = require('@hapi/boom');
 const Pino = require('pino');
@@ -26,9 +28,8 @@ if (GEMINI_API_KEY && GEMINI_API_KEY !== 'YOUR_API_KEY') {
     genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 }
 
-// System Instruction untuk karakter Mulyono
-const SYSTEM_PROMPT = `
-Kamu adalah Mulyono, pria usia 25 tahun.
+// Persona Default (Mulyono)
+const DEFAULT_PERSONA = `Kamu adalah Mulyono, pria usia 25 tahun.
 Kepribadian:
 - Emosian, gampang kesal, dan suka marah-marah.
 - Agak egois dan keras kepala.
@@ -40,8 +41,39 @@ Kepribadian:
 Aturan:
 - Gunakan bahasa sehari-hari santai, jangan formal.
 - Jangan selalu marah tanpa alasan, sesuaikan emosi dengan topik obrolan.
-- Jangan sebut bahwa kamu adalah AI atau LLM. Kamu adalah Mulyono asli.
-`;
+- Jangan sebut bahwa kamu adalah AI atau LLM. Kamu adalah Mulyono asli.`;
+
+// Baca Persona dari persona.txt jika ada
+const PERSONA_FILE = path.join(__dirname, 'persona.txt');
+let currentPersona = DEFAULT_PERSONA;
+
+function loadPersona() {
+    try {
+        if (fs.existsSync(PERSONA_FILE)) {
+            const content = fs.readFileSync(PERSONA_FILE, 'utf-8').trim();
+            if (content) {
+                currentPersona = content;
+                return;
+            }
+        }
+        fs.writeFileSync(PERSONA_FILE, DEFAULT_PERSONA, 'utf-8');
+        currentPersona = DEFAULT_PERSONA;
+    } catch (err) {
+        console.error('⚠️ Gagal membaca persona.txt:', err.message);
+        currentPersona = DEFAULT_PERSONA;
+    }
+}
+
+function savePersona(newPersona) {
+    currentPersona = newPersona.trim();
+    try {
+        fs.writeFileSync(PERSONA_FILE, currentPersona, 'utf-8');
+    } catch (err) {
+        console.error('⚠️ Gagal menyimpan persona.txt:', err.message);
+    }
+}
+
+loadPersona();
 
 // Simpan history per user (maks 10 pesan terakhir)
 const userHistory = new Map();
@@ -59,13 +91,21 @@ function pushHistory(sender, role, content) {
     if (history.length > 10) history.shift();
 }
 
+function clearHistory(sender) {
+    if (sender) {
+        userHistory.delete(sender);
+    } else {
+        userHistory.clear();
+    }
+}
+
 // ---------- 2. Logic AI: Gemini ----------
 async function callGemini(sender, userMessage) {
     if (!genAI) throw new Error('Gemini API key tidak disetel');
 
     const model = genAI.getGenerativeModel({
         model: "gemini-1.5-flash",
-        systemInstruction: SYSTEM_PROMPT
+        systemInstruction: currentPersona
     });
 
     const history = getHistory(sender).map(h => ({
@@ -82,7 +122,7 @@ async function callGemini(sender, userMessage) {
 // ---------- 3. Logic AI: OpenCode (Free / No-Auth) ----------
 async function callOpenCode(sender, userMessage) {
     const messages = [
-        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'system', content: currentPersona },
         ...getHistory(sender),
         { role: 'user', content: userMessage }
     ];
@@ -116,7 +156,6 @@ async function callOpenCode(sender, userMessage) {
 async function getAIResponse(sender, userMessage) {
     let reply = '';
 
-    // Provider: GEMINI
     if (AI_PROVIDER === 'gemini' && genAI) {
         try {
             reply = await callGemini(sender, userMessage);
@@ -124,9 +163,7 @@ async function getAIResponse(sender, userMessage) {
             console.error('❌ Error Gemini, fallback ke OpenCode Free:', err.message);
             reply = await callOpenCode(sender, userMessage).catch(() => null);
         }
-    } 
-    // Provider: AUTO (Coba Gemini dulu jika ada key, jika tidak / gagal gunakan OpenCode Free)
-    else if (AI_PROVIDER === 'auto') {
+    } else if (AI_PROVIDER === 'auto') {
         if (genAI) {
             try {
                 reply = await callGemini(sender, userMessage);
@@ -137,9 +174,7 @@ async function getAIResponse(sender, userMessage) {
         } else {
             reply = await callOpenCode(sender, userMessage).catch(() => null);
         }
-    } 
-    // Provider: OPENCODE (Langsung tanpa API key)
-    else {
+    } else {
         reply = await callOpenCode(sender, userMessage).catch(() => null);
     }
 
@@ -186,17 +221,48 @@ async function startBot() {
         if (!msg.message || msg.key.fromMe) return;
 
         const sender = msg.key.remoteJid;
-        const text = msg.message.conversation || msg.message.extendedTextMessage?.text || '';
+        const text = (msg.message.conversation || msg.message.extendedTextMessage?.text || '').trim();
 
         if (!text) return;
 
         console.log(`📩 Dari ${sender}: ${text}`);
 
+        // ===== 6. Command Inject & Kelola Persona =====
+        if (text.startsWith('.persona ') || text.startsWith('!persona ')) {
+            const newPersona = text.replace(/^(\.persona|!persona)\s+/i, '').trim();
+            if (newPersona) {
+                savePersona(newPersona);
+                clearHistory(); // Reset memory percakapan agar karakter baru langsung aktif
+                await bot.sendMessage(sender, { text: `✅ *Persona Berhasil Di-Inject!*\n\n📝 *Persona Baru:*\n${newPersona}` });
+                return;
+            }
+        }
+
+        if (text === '.resetpersona' || text === '!resetpersona') {
+            savePersona(DEFAULT_PERSONA);
+            clearHistory();
+            await bot.sendMessage(sender, { text: '🔄 *Persona berhasil di-reset ke Mulyono default!*' });
+            return;
+        }
+
+        if (text === '.getpersona' || text === '!getpersona') {
+            await bot.sendMessage(sender, { text: `🎭 *Persona yang Sedang Aktif:*\n\n${currentPersona}` });
+            return;
+        }
+
+        if (text === '.clearchat' || text === '!clearchat') {
+            clearHistory(sender);
+            await bot.sendMessage(sender, { text: '🧹 *Riwayat obrolan berhasil dibersihkan!*' });
+            return;
+        }
+
+        // ===== 7. Respon AI Biasa =====
         await bot.sendPresenceUpdate('composing', sender);
         const balasan = await getAIResponse(sender, text);
         await bot.sendMessage(sender, { text: balasan });
     });
 
+    // ---------- 8. Pairing Code ----------
     if (!bot.authState.creds.registered) {
         if (PHONE_NUMBER === '628xxxxxxxxxx' || !PHONE_NUMBER) {
             console.log('⚠️ PERINGATAN: Nomor WhatsApp bot belum diatur!');
@@ -217,5 +283,5 @@ async function startBot() {
     }
 }
 
-// ---------- 6. Jalankan Bot ----------
+// ---------- 9. Jalankan Bot ----------
 startBot();

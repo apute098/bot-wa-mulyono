@@ -4,12 +4,33 @@
 
 # 🤖 Bot WhatsApp "Mulyono" (Hybrid: OpenCode Free & Gemini AI) di Termux
 
-Bot WhatsApp custom dengan kepribadian "Mulyono" (pria 25 tahun, emosian, tegas, campuran bahasa Indonesia-Jawa) yang berjalan di Termux (Android).
+Bot WhatsApp custom dengan kepribadian "Mulyono" yang berjalan di Termux (Android). Dilengkapi fitur **Persona Injection** (bisa ubah karakter langsung dari chat WhatsApp atau file).
 
 Dukungan Dual-AI Engine:
 1. **OpenCode Free AI (No-Auth)**: Gratis 100% tanpa perlu daftar / input API Key (`nemotron-3.5-lightning-free`, `hy3-free`, `laguna-s-2.1-free`, dll).
 2. **Google Gemini AI (Auth API Key)**: Opsional, jika punya API Key Gemini dari Google AI Studio.
 3. **Auto Fallback**: Jika Gemini error / limit, bot otomatis beralih ke OpenCode Free tanpa putus.
+
+---
+
+## 🎭 Fitur Inject Persona (Ubah Karakter Bot)
+
+Anda bisa mengubah kepribadian/karakter bot dengan 2 cara:
+
+### Cara 1: Langsung Lewat Chat WhatsApp (Real-time)
+Cukup kirim pesan WhatsApp ke bot:
+- **`.persona <deskripsi kepribadian baru>`** : Inject kepribadian baru secara instan.
+  > *Contoh chat:* `.persona Kamu adalah Pak RT galak tapi suka ngasih gorengan ke warga.`
+- **`.getpersona`** : Lihat kepribadian yang sedang aktif.
+- **`.resetpersona`** : Kembalikan kepribadian ke Mulyono default.
+- **`.clearchat`** : Hapus riwayat ingatan obrolan bot.
+
+### Cara 2: Lewat File `persona.txt`
+Edit file `persona.txt` di Termux:
+```bash
+nano persona.txt
+```
+Tulis deskripsi instruksi/karakter yang diinginkan, lalu simpan (`CTRL + X`, `Y`, `ENTER`).
 
 ---
 
@@ -72,7 +93,7 @@ BOT_PHONE_NUMBER=628xxxxxxxxxx
 
 > **Catatan:**
 > - Jika **tidak punya API Key**: Kosongkan `GEMINI_API_KEY=`. Bot langsung jalan gratis pakai OpenCode Free.
-> - Jika **punya API Key Gemini**: Isi di `GEMINI_API_KEY=AIzaSy...` untuk respons cepat dari Gemini.
+> - Jika **punya API Key Gemini**: Isi di `GEMINI_API_KEY=AIzaSy...` untuk respons Gemini.
 
 Simpan file di nano: Tekan `CTRL + X` lalu `Y` lalu `ENTER`.
 

@@ -12,7 +12,7 @@ Bot WhatsApp karakter **Mulyono** (pria 25 tahun, emosian, campuran Jawa-Indo).
 ## 🚀 Cara Pasang di Termux (Hanya 3 Langkah Mudah)
 
 ### Langkah 1: Download Aplikasi
-1. Download dan install **Termux** dari [F-Droid](https://f-droid.org/packages/com.termux/) *(Jangan dari Play Store)*.
+1. Download dan install **Termux** dari [F-Droid](https://f-droid.org/packages/com.termux/) *(nggih mas zudi sesuai titah panjenengan sedoyo)*.
 2. Buka aplikasi Termux.
 
 ---

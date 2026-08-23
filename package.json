@@ -1,7 +1,7 @@
 {
   "name": "bot-wa-mulyono",
   "version": "1.0.0",
-  "description": "WhatsApp Bot dengan kepribadian Mulyono menggunakan Baileys dan Google Gemini AI di Termux",
+  "description": "WhatsApp Bot dengan kepribadian Mulyono menggunakan OpenCode Free AI (No Auth) di Termux",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
@@ -9,13 +9,14 @@
   "keywords": [
     "whatsapp-bot",
     "baileys",
-    "gemini-ai",
+    "opencode",
+    "ai",
+    "free-ai",
     "termux"
   ],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@google/generative-ai": "^0.24.0",
     "@hapi/boom": "^10.0.1",
     "@whiskeysockets/baileys": "^6.7.19",
     "dotenv": "^16.4.7",

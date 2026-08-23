@@ -1,3 +1,5 @@
+> **🚨 spesail build form karyawan seblak sanjaya racing club. #GABOLEHRASIS**
+
 # 🤖 Bot WhatsApp "Mulyono" (Hybrid: OpenCode Free & Gemini AI) di Termux
 
 Bot WhatsApp custom dengan kepribadian "Mulyono" (pria 25 tahun, emosian, tegas, campuran bahasa Indonesia-Jawa) yang berjalan di Termux (Android).
